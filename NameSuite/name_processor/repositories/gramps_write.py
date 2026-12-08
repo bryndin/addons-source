@@ -24,6 +24,7 @@ from collections.abc import Generator
 import contextlib
 
 from gramps.gen.db import DbTxn
+from gramps.gen.errors import HandleError
 from gramps.gen.lib import Name, NameOriginType, NameType, Surname
 
 from name_processor.protocols.gramps import (
@@ -116,7 +117,10 @@ class GrampsWriteRepository:
         Fetches the person internally, validates existence, and applies mutation.
         Optionally preserves the primary name as an alternate name before updating.
         """
-        person = self._db.get_person_from_handle(handle)
+        try:
+            person = self._db.get_person_from_handle(handle)
+        except HandleError:
+            person = None
         if not person:
             raise ValueError(f"Person with handle {handle} not found")
 
@@ -134,7 +138,10 @@ class GrampsWriteRepository:
         """
         Fetches the person internally, validates existence, and applies mutation.
         """
-        person = self._db.get_person_from_handle(handle)
+        try:
+            person = self._db.get_person_from_handle(handle)
+        except HandleError:
+            person = None
         if not person:
             raise ValueError(f"Person with handle {handle} not found")
 
